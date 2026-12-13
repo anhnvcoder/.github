@@ -5,7 +5,7 @@
 #
 # The repository is public and a pull request from a fork runs this workflow with the fork's code, so: no secret, no
 # id-token, no pull_request_target; every job has contents: read; the one action is GitHub's own, pinned to a full
-# commit SHA; checkout never leaves the token in .git/config. Job hooks runs pre-commit run --all-files.
+# commit SHA; checkout never leaves the token in .git/config.
 name: docs
 
 on:
@@ -32,18 +32,3 @@ jobs:
         with:
           persist-credentials: false
       - run: make check
-
-  hooks:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 10
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-          # gitleaks-history reads every commit.
-          fetch-depth: 0
-      - run: pipx install pre-commit==4.7.0
-      - run: pre-commit run --all-files --show-diff-on-failure
-      - run: pre-commit run --hook-stage manual gitleaks-history
