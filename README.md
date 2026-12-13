@@ -33,6 +33,7 @@ File đổi ở `main` thì mọi repo chưa có file cùng tên nhận bản m�
 
 ```sh
 make docs-check   # markdownlint-cli2 và lychee --offline trên mọi .md
+make hooks        # cài hook git của .pre-commit-config.yaml (một lần mỗi clone, cần pre-commit)
 make help         # liệt kê target
 ```
 
