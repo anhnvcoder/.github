@@ -3,10 +3,12 @@
 
 .DEFAULT_GOAL := help
 
-.PHONY: help docs-check
+.PHONY: help check docs-check hooks pre-commit
 
 help: ## List the targets
 	@grep -hE '^[a-zA-Z0-9_-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
+
+check: docs-check ## Everything the docs job of CI runs (docs-check)
 
 # Same pins and same recipe as the code repository's Makefile (svp-backend): markdownlint-cli2 with .markdownlint.yaml
 # (style), then lychee --offline --include-fragments (relative links and heading anchors; links to other sites are not
@@ -29,3 +31,13 @@ docs-check: ## markdownlint-cli2 + lychee --offline on the Markdown (DOCS='<file
 	env -u DOCKER_DEFAULT_PLATFORM docker run --rm --network none -v "$(CURDIR):/repo:ro" --workdir /repo \
 		$(LYCHEE_IMAGE) --offline --include-fragments "$$@" || rc=1; \
 	exit $$rc
+
+# Installs the git hooks of .pre-commit-config.yaml (pre-commit, commit-msg, pre-push); needs the pre-commit framework.
+hooks: ## Install the git hooks of .pre-commit-config.yaml (once per clone)
+	pre-commit install
+
+# The lint hook of .pre-commit-config.yaml: the markdownlint of docs-check on FILES, without network. pre-commit stashes
+# what is not staged first, so the working tree holds the staged version. The links stay in docs-check.
+pre-commit: ## markdownlint on the Markdown files of FILES='<file> ...' (the lint hook of .pre-commit-config.yaml)
+	@md=$$(printf '%s\n' $(FILES) | grep '\.md$$'); [ -n "$$md" ] || exit 0; \
+	env -u DOCKER_DEFAULT_PLATFORM docker run --rm --network none -v "$(CURDIR):/repo:ro" --workdir /repo $(MARKDOWNLINT_IMAGE) $$md

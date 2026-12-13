@@ -4,7 +4,7 @@
 >
 > - **Trả lời:** repo này giữ file nào, và GitHub áp chúng cho repo nào của account `anhnvcoder`.
 > - **Vì sao:** quy ước chung nằm một chỗ; repo nào chưa có file cùng tên nhận bản ở đây, repo có file riêng thì file riêng thắng.
-> - **Làm gì:** đổi file ở đây thì mở PR và chờ check `docs` xanh (`make docs-check` trên máy); sau khi vào `main`, mọi repo nhận bản mới.
+> - **Làm gì:** đổi file ở đây thì mở PR và chờ check `docs` xanh (`make check` trên máy); sau khi vào `main`, mọi repo nhận bản mới.
 > - **Đọc tiếp:** [`CONTRIBUTING.md`](CONTRIBUTING.md): quy ước chung của mọi repo.
 
 Repo giữ [default community health files](https://docs.github.com/en/communities/setting-up-your-project-for-healthy-contributions/creating-a-default-community-health-file)
@@ -32,7 +32,8 @@ Lệnh kiểm tài liệu cần Docker và `make`.
 File đổi ở `main` thì mọi repo chưa có file cùng tên nhận bản mới ngay, không cần làm gì thêm. Kiểm tài liệu của repo:
 
 ```sh
-make docs-check   # markdownlint-cli2 và lychee --offline trên mọi .md
+make check        # markdownlint-cli2 và lychee --offline trên mọi .md (docs-check)
+make hooks        # cài hook git của .pre-commit-config.yaml (một lần mỗi clone, cần pre-commit)
 make help         # liệt kê target
 ```
 

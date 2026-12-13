@@ -1,0 +1,56 @@
+# Git hooks of this repository, run by the pre-commit framework. Once per clone: `make hooks` (pre-commit install, all
+# three hook types below). The pre-commit stage checks the staged files without network beyond fetching its hooks.
+default_install_hook_types: [pre-commit, commit-msg, pre-push]
+default_stages: [pre-commit]
+# Contributor Covenant kept word for word as published, trailing blank lines included.
+exclude: ^CODE_OF_CONDUCT\.md$
+
+repos:
+  # Same version as GITLEAKS_VERSION of the code repository's Makefile.
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: v8.30.1
+    hooks:
+      - id: gitleaks
+      # Every commit of the history, not only the staged diff: CI runs it (`--hook-stage manual`, after a checkout with
+      # fetch-depth: 0). Known fakes go in .gitleaksignore by fingerprint.
+      - id: gitleaks
+        alias: gitleaks-history
+        name: Detect hardcoded secrets in the whole history
+        entry: gitleaks git --redact --verbose
+        always_run: true
+        stages: [manual]
+
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: check-merge-conflict
+      - id: check-added-large-files
+      - id: check-yaml
+      - id: check-json
+      - id: end-of-file-fixer
+      - id: trailing-whitespace
+        args: [--markdown-linebreak-ext=md]
+
+  - repo: https://github.com/compilerla/conventional-pre-commit
+    rev: v4.5.0
+    hooks:
+      - id: conventional-pre-commit
+        stages: [commit-msg]
+
+  - repo: local
+    hooks:
+      # The markdownlint of docs-check (Makefile), on the staged Markdown files.
+      - id: lint
+        name: markdownlint (make pre-commit)
+        entry: sh -c 'exec make --no-print-directory pre-commit FILES="$*"' --
+        language: system
+        types: [markdown]
+
+      # The repository's one check command, the same CI runs.
+      - id: check
+        name: make check (as CI)
+        entry: make check
+        language: system
+        pass_filenames: false
+        always_run: true
+        stages: [pre-push]
