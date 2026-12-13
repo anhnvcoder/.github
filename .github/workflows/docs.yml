@@ -1,4 +1,4 @@
-# Style, relative links and heading anchors of the Markdown of this repository (make docs-check): markdownlint-cli2 and
+# Style, relative links and heading anchors of the Markdown of this repository (make check): markdownlint-cli2 and
 # lychee --offline from images pinned by digest in the Makefile, run without network. Job docs is the check the ruleset of
 # main requires. This workflow runs for this repository only: GitHub takes the community health files of .github as
 # defaults for the other repositories of the account, never its workflows.
@@ -31,4 +31,4 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - run: make docs-check
+      - run: make check

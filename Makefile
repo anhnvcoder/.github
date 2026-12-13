@@ -3,10 +3,12 @@
 
 .DEFAULT_GOAL := help
 
-.PHONY: help docs-check
+.PHONY: help check docs-check
 
 help: ## List the targets
 	@grep -hE '^[a-zA-Z0-9_-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
+
+check: docs-check ## Everything the docs job of CI runs (docs-check)
 
 # Same pins and same recipe as the code repository's Makefile (svp-backend): markdownlint-cli2 with .markdownlint.yaml
 # (style), then lychee --offline --include-fragments (relative links and heading anchors; links to other sites are not
